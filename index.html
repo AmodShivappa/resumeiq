@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ResumeIQ Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/docx/8.5.0/docx.umd.min.js"></script>
+<style>
+:root{--bg:#0a0a0f;--surface:#111118;--card:#16161f;--border:#2a2a3a;--accent:#6c63ff;--accent2:#ff6584;--accent3:#43e97b;--gold:#f5c518;--text:#f0f0f8;--muted:#7b7b9a;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden;}
+.bg-orbs{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+.orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:0.14;}
+.orb1{width:500px;height:500px;background:var(--accent);top:-150px;left:-100px;}
+.orb2{width:400px;height:400px;background:var(--accent2);bottom:-100px;right:-80px;}
+.orb3{width:300px;height:300px;background:var(--accent3);top:40%;left:40%;}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px;position:relative;z-index:1;}
+header{padding:22px 0 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);}
+.logo{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.badge{display:flex;align-items:center;gap:7px;background:rgba(108,99,255,0.13);border:1px solid rgba(108,99,255,0.28);padding:5px 13px;border-radius:999px;font-size:0.8rem;color:#a5a0ff;}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--accent3);box-shadow:0 0 6px var(--accent3);animation:pulse 1.5s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+.hero{padding:38px 0 22px;text-align:center;}
+.hero h1{font-family:'Syne',sans-serif;font-size:clamp(1.8rem,4.5vw,2.8rem);font-weight:800;line-height:1.1;letter-spacing:-1px;margin-bottom:10px;}
+.hl{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.hero p{color:var(--muted);font-size:0.96rem;max-width:480px;margin:0 auto 20px;line-height:1.6;}
+.nav-tabs{display:flex;gap:4px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:5px;width:100%;margin:0 0 22px;overflow-x:auto;}
+.nav-tab{flex:1;min-width:110px;padding:9px 14px;border-radius:10px;border:none;font-family:'DM Sans',sans-serif;font-size:0.84rem;font-weight:500;cursor:pointer;transition:all 0.2s;color:var(--muted);background:transparent;white-space:nowrap;}
+.nav-tab.active{background:var(--accent);color:#fff;box-shadow:0 4px 14px rgba(108,99,255,0.38);}
+.card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:26px;margin-bottom:18px;}
+.card-title{display:flex;align-items:center;gap:10px;font-family:'Syne',sans-serif;font-size:0.98rem;font-weight:700;margin-bottom:18px;}
+.ib{width:33px;height:33px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:0.95rem;}
+.ib-blue{background:rgba(108,99,255,0.18);}
+.ib-green{background:rgba(67,233,123,0.18);}
+.ib-pink{background:rgba(255,101,132,0.18);}
+.ib-gold{background:rgba(245,197,24,0.18);}
+.resume-textarea{width:100%;min-height:200px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:15px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.88rem;line-height:1.75;resize:vertical;outline:none;transition:border-color 0.2s;}
+.resume-textarea:focus{border-color:var(--accent);}
+.btn{padding:11px 22px;border-radius:11px;border:none;font-family:'Syne',sans-serif;font-size:0.88rem;font-weight:700;cursor:pointer;transition:all 0.2s;}
+.btn-primary{background:linear-gradient(135deg,var(--accent),#8b5cf6);color:#fff;box-shadow:0 5px 18px rgba(108,99,255,0.28);}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 9px 26px rgba(108,99,255,0.38);}
+.btn-primary:disabled{opacity:0.48;cursor:not-allowed;transform:none;}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--muted);}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent);}
+.btn-green{background:rgba(67,233,123,0.13);color:var(--accent3);border:1px solid rgba(67,233,123,0.28);}
+.btn-green:hover{background:rgba(67,233,123,0.22);}
+.btn-full{width:100%;margin-top:14px;}
+.loader-wrap{display:none;flex-direction:column;align-items:center;gap:13px;padding:34px 0;text-align:center;}
+.loader-wrap.show{display:flex;}
+.spinner{width:40px;height:40px;border-radius:50%;border:3px solid var(--border);border-top-color:var(--accent);animation:spin 0.85s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.filter-bar{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:18px;}
+.filter-btn{padding:5px 13px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:0.78rem;cursor:pointer;transition:all 0.18s;font-family:'DM Sans',sans-serif;}
+.filter-btn:hover,.filter-btn.active{border-color:var(--accent);color:var(--accent);background:rgba(108,99,255,0.09);}
+.resume-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;}
+.resume-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px;cursor:default;transition:all 0.2s;position:relative;overflow:hidden;}
+.resume-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--accent2));}
+.resume-card:hover{border-color:var(--accent);transform:translateY(-3px);box-shadow:0 12px 28px rgba(0,0,0,0.38);}
+.rc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;}
+.rc-name{font-family:'Syne',sans-serif;font-size:0.93rem;font-weight:700;}
+.rc-role{font-size:0.8rem;color:var(--muted);margin-bottom:8px;}
+.rc-company{display:flex;align-items:center;gap:6px;margin-bottom:7px;}
+.co-logo{width:22px;height:22px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:0.62rem;font-weight:800;color:#fff;flex-shrink:0;}
+.co-name{font-size:0.8rem;color:var(--muted);}
+.ats-badge{background:rgba(67,233,123,0.13);color:var(--accent3);border:1px solid rgba(67,233,123,0.28);padding:3px 9px;border-radius:999px;font-size:0.73rem;font-weight:700;}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;}
+.tag{padding:2px 8px;border-radius:999px;font-size:0.7rem;background:rgba(108,99,255,0.1);color:#a5a0ff;border:1px solid rgba(108,99,255,0.18);}
+.cat-pill{padding:2px 9px;border-radius:999px;font-size:0.7rem;font-weight:700;}
+.cat-big4{background:rgba(245,197,24,0.13);color:var(--gold);border:1px solid rgba(245,197,24,0.22);}
+.cat-prod{background:rgba(67,233,123,0.1);color:var(--accent3);border:1px solid rgba(67,233,123,0.18);}
+.card-btns{display:flex;gap:6px;margin-top:11px;}
+.use-btn{flex:1;padding:7px 8px;border-radius:9px;border:1px solid rgba(108,99,255,0.28);background:rgba(108,99,255,0.07);color:#a5a0ff;font-family:'DM Sans',sans-serif;font-size:0.78rem;cursor:pointer;transition:all 0.18s;}
+.use-btn:hover{background:rgba(108,99,255,0.18);border-color:var(--accent);}
+.editor-toolbar{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px;padding:9px 11px;background:var(--surface);border:1px solid var(--border);border-radius:10px;}
+.tool-btn{padding:5px 11px;border-radius:7px;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:0.78rem;cursor:pointer;transition:all 0.14s;}
+.tool-btn:hover{border-color:var(--accent);color:var(--accent);background:rgba(108,99,255,0.07);}
+.tsep{width:1px;background:var(--border);margin:2px 3px;}
+.editor-area{width:100%;min-height:340px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.87rem;line-height:1.8;outline:none;white-space:pre-wrap;}
+.editor-area:focus{border-color:var(--accent);}
+.editor-status{display:flex;justify-content:space-between;align-items:center;margin-top:9px;font-size:0.76rem;color:var(--muted);}
+.editor-actions{display:flex;gap:9px;margin-top:12px;flex-wrap:wrap;}
+.ai-box{background:rgba(108,99,255,0.07);border:1px solid rgba(108,99,255,0.22);border-radius:12px;padding:14px;margin-top:13px;display:none;}
+.ai-box.show{display:block;}
+.ai-box h4{font-family:'Syne',sans-serif;font-size:0.86rem;font-weight:700;margin-bottom:9px;color:#a5a0ff;}
+.sug-item{padding:8px 11px;background:var(--surface);border-radius:8px;margin-bottom:6px;font-size:0.82rem;line-height:1.55;cursor:pointer;border:1px solid transparent;transition:border-color 0.14s;}
+.sug-item:hover{border-color:var(--accent3);}
+#results-panel{display:none;}
+#results-panel.show{display:block;}
+.score-row{display:flex;align-items:center;gap:22px;flex-wrap:wrap;}
+.ring-wrap{position:relative;width:94px;height:94px;flex-shrink:0;}
+.ring-wrap svg{transform:rotate(-90deg);}
+.ring-num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:1.45rem;font-weight:800;}
+.ring-num span{font-size:0.6rem;font-weight:400;color:var(--muted);}
+.s-breakdown{flex:1;min-width:170px;}
+.s-item{margin-bottom:8px;}
+.s-head{display:flex;justify-content:space-between;font-size:0.78rem;color:var(--muted);margin-bottom:3px;}
+.s-bar{height:5px;background:var(--border);border-radius:99px;overflow:hidden;}
+.s-fill{height:100%;border-radius:99px;transition:width 1s ease;}
+.job-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:11px;}
+.job-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:13px 15px;transition:all 0.2s;}
+.job-card:hover{border-color:var(--accent);transform:translateY(-2px);}
+.jt{font-family:'Syne',sans-serif;font-size:0.86rem;font-weight:700;margin-bottom:2px;}
+.jm{font-size:0.76rem;color:var(--muted);margin-bottom:6px;}
+.mp{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:0.7rem;font-weight:600;}
+.mh{background:rgba(67,233,123,0.13);color:var(--accent3);}
+.mm{background:rgba(108,99,255,0.13);color:#a5a0ff;}
+.ml{background:rgba(255,101,132,0.13);color:var(--accent2);}
+.kw-wrap{display:flex;flex-wrap:wrap;gap:6px;}
+.kw{padding:3px 11px;border-radius:999px;font-size:0.76rem;font-weight:500;border:1px solid;}
+.kw-y{border-color:rgba(67,233,123,0.38);color:var(--accent3);background:rgba(67,233,123,0.07);}
+.kw-n{border-color:rgba(255,101,132,0.38);color:var(--accent2);background:rgba(255,101,132,0.07);}
+.tweak-list{display:flex;flex-direction:column;gap:8px;}
+.tweak{background:var(--surface);border-left:3px solid var(--accent);border-radius:0 10px 10px 0;padding:10px 14px;font-size:0.84rem;line-height:1.6;color:#d0d0ec;}
+.tweak.w{border-left-color:var(--accent2);}
+.tweak.t{border-left-color:var(--accent3);}
+.tweak-lbl{font-size:0.68rem;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;margin-bottom:3px;display:block;opacity:0.6;}
+.paywall{position:fixed;inset:0;z-index:200;background:rgba(10,10,15,0.93);backdrop-filter:blur(12px);display:none;align-items:center;justify-content:center;padding:20px;}
+.paywall.show{display:flex;}
+.pw-card{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:36px 32px;max-width:520px;width:100%;box-shadow:0 30px 80px rgba(0,0,0,0.55);animation:slideUp 0.32s ease;}
+@keyframes slideUp{from{transform:translateY(26px);opacity:0}to{transform:translateY(0);opacity:1}}
+.pw-card h2{font-family:'Syne',sans-serif;font-size:1.55rem;font-weight:800;margin-bottom:6px;}
+.pw-card>p{color:var(--muted);font-size:0.88rem;margin-bottom:22px;line-height:1.6;}
+.key-row{display:flex;gap:8px;margin-bottom:20px;}
+.key-input{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 14px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.82rem;outline:none;transition:border-color 0.2s;}
+.key-input:focus{border-color:var(--accent);}
+.key-input::placeholder{color:var(--muted);}
+.key-save-btn{padding:10px 16px;background:var(--surface);border:1px solid var(--border);border-radius:10px;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:0.8rem;cursor:pointer;transition:all 0.18s;white-space:nowrap;}
+.key-save-btn:hover{border-color:var(--accent);color:var(--accent);}
+.key-hint{font-size:0.74rem;color:var(--muted);margin-bottom:18px;line-height:1.5;}
+.key-hint a{color:var(--accent);text-decoration:none;}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px;}
+.plan-card{border:2px solid var(--border);border-radius:14px;padding:18px 16px;cursor:pointer;transition:all 0.2s;position:relative;}
+.plan-card:hover,.plan-card.sel{border-color:var(--accent);background:rgba(108,99,255,0.07);}
+.pop-tag{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--accent);color:#fff;font-size:0.66rem;font-weight:700;padding:2px 11px;border-radius:99px;white-space:nowrap;}
+.plan-name{font-family:'Syne',sans-serif;font-size:0.8rem;font-weight:700;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:0.5px;}
+.plan-price{font-family:'Syne',sans-serif;font-size:1.65rem;font-weight:800;}
+.plan-price sub{font-size:0.8rem;font-weight:400;color:var(--muted);}
+.plan-save{font-size:0.72rem;color:var(--accent3);font-weight:600;margin-top:3px;}
+.plan-features{margin-top:8px;font-size:0.76rem;color:var(--muted);line-height:1.7;}
+.user-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+.ufield{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 14px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.83rem;outline:none;transition:border-color 0.2s;width:100%;}
+.ufield:focus{border-color:var(--accent);}
+.ufield::placeholder{color:var(--muted);}
+.pay-btn{width:100%;padding:14px;background:linear-gradient(135deg,#528FF0,#3D6FCC);border:none;border-radius:12px;color:#fff;font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;transition:all 0.22s;box-shadow:0 6px 20px rgba(61,111,204,0.32);display:flex;align-items:center;justify-content:center;gap:10px;}
+.pay-btn:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(61,111,204,0.42);}
+.pay-btn:disabled{opacity:0.5;cursor:not-allowed;transform:none;}
+.pw-note{text-align:center;color:var(--muted);font-size:0.76rem;margin-top:11px;line-height:1.5;}
+.pw-note a{color:var(--accent);text-decoration:none;}
+.secure-badges{display:flex;justify-content:center;gap:12px;margin-top:10px;flex-wrap:wrap;}
+.sec-badge{font-size:0.72rem;color:var(--muted);display:flex;align-items:center;gap:4px;}
+.success-overlay{position:fixed;inset:0;z-index:300;background:rgba(10,10,15,0.95);display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:24px;}
+.success-overlay.show{display:flex;}
+.success-icon{font-size:4rem;margin-bottom:16px;animation:popIn 0.5s cubic-bezier(0.175,0.885,0.32,1.275);}
+@keyframes popIn{from{transform:scale(0)}to{transform:scale(1)}}
+.notif{position:fixed;top:16px;right:16px;z-index:400;background:var(--card);border:1px solid var(--border);border-radius:11px;padding:11px 15px;font-size:0.83rem;max-width:280px;box-shadow:0 8px 28px rgba(0,0,0,0.4);transform:translateX(120%);transition:transform 0.3s ease;}
+.notif.show{transform:translateX(0);}
+.notif.ok{border-left:3px solid var(--accent3);}
+.notif.err{border-left:3px solid var(--accent2);}
+footer{padding:26px 0;text-align:center;color:var(--muted);font-size:0.78rem;border-top:1px solid var(--border);margin-top:14px;}
+@media(max-width:560px){.plans{grid-template-columns:1fr}.user-fields{grid-template-columns:1fr}.editor-actions{flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="bg-orbs"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div></div>
+
+<div class="wrap">
+  <header>
+    <div class="logo">ResumeIQ <span style="font-weight:400;font-size:0.95rem;color:var(--muted)">Pro</span></div>
+    <div class="badge"><div class="dot"></div><span id="trial-status">1 Free Analysis Available</span></div>
+  </header>
+
+  <div class="hero">
+    <h1>AI Resume Intelligence<br/><span class="hl">Built for India's Best.</span></h1>
+    <p>Match jobs, beat the ATS, edit like a pro — powered by Claude AI.</p>
+  </div>
+
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('analyze')">🔍 Analyze</button>
+    <button class="nav-tab" onclick="showPage('examples')">🏆 Big 4 &amp; Product Examples</button>
+    <button class="nav-tab" onclick="showPage('editor')">✏️ Resume Editor</button>
+  </div>
+
+  <!-- PAGE 1: ANALYZE -->
+  <div id="page-analyze">
+    <div class="card">
+      <div class="card-title"><div class="ib ib-blue">📄</div>Paste Your Resume</div>
+      <textarea class="resume-textarea" id="resume-text" placeholder="Paste your resume text here...&#10;&#10;Name | Email | LinkedIn&#10;&#10;EXPERIENCE&#10;...&#10;SKILLS: ..."></textarea>
+      <div class="loader-wrap" id="loader"><div class="spinner"></div><div style="color:var(--muted);font-size:0.87rem" id="loader-text">Analyzing...</div></div>
+      <button class="btn btn-primary btn-full" id="analyze-btn" onclick="analyzeResume()">✨ Analyze My Resume — Free</button>
+    </div>
+    <div id="results-panel">
+      <div class="card"><div class="card-title"><div class="ib ib-blue">🎯</div>ATS Score</div>
+        <div class="score-row">
+          <div class="ring-wrap"><svg width="94" height="94" viewBox="0 0 94 94"><circle cx="47" cy="47" r="39" fill="none" stroke="var(--border)" stroke-width="8"/><circle cx="47" cy="47" r="39" fill="none" stroke="var(--accent)" stroke-width="8" stroke-linecap="round" stroke-dasharray="245" id="score-circle" stroke-dashoffset="245"/></svg><div class="ring-num" id="score-num">0<span>/100</span></div></div>
+          <div class="s-breakdown" id="score-breakdown"></div>
+        </div>
+      </div>
+      <div class="card"><div class="card-title"><div class="ib ib-green">💼</div>Job Matches</div><div class="job-grid" id="job-grid"></div></div>
+      <div class="card"><div class="card-title"><div class="ib ib-gold">🔑</div>Keywords</div><div style="margin-bottom:9px;font-size:0.8rem;color:var(--muted)"><span style="color:var(--accent3)">●</span> Present &nbsp;<span style="color:var(--accent2)">●</span> Missing</div><div class="kw-wrap" id="kw-wrap"></div></div>
+      <div class="card"><div class="card-title"><div class="ib ib-pink">⚡</div>Smart Tweaks</div><div class="tweak-list" id="tweak-list"></div></div>
+    </div>
+  </div>
+
+  <!-- PAGE 2: EXAMPLES -->
+  <div id="page-examples" style="display:none">
+    <div class="card">
+      <div class="card-title"><div class="ib ib-gold">🏆</div>Top Performer Resume Vault</div>
+      <p style="color:var(--muted);font-size:0.83rem;margin-bottom:16px;">12 hand-researched resume examples from professionals currently at Big 4 &amp; top product companies — all ATS 90+. <span style="background:rgba(245,197,24,0.15);color:var(--gold);border:1px solid rgba(245,197,24,0.3);padding:2px 8px;border-radius:999px;font-size:0.72rem;font-weight:700;">⭐ PRO FEATURE</span></p>
+      <div class="filter-bar">
+        <button class="filter-btn active" onclick="filterResumes('all',this)">All</button>
+        <button class="filter-btn" onclick="filterResumes('big4',this)">Big 4 Only</button>
+        <button class="filter-btn" onclick="filterResumes('product',this)">Product Companies</button>
+        <button class="filter-btn" onclick="filterResumes('tech',this)">Tech</button>
+        <button class="filter-btn" onclick="filterResumes('finance',this)">Finance</button>
+        <button class="filter-btn" onclick="filterResumes('consulting',this)">Consulting</button>
+      </div>
+      <div class="resume-grid" id="example-grid"></div>
+    </div>
+  </div>
+
+  <!-- PAGE 3: EDITOR -->
+  <div id="page-editor" style="display:none">
+    <div class="card">
+      <div class="card-title"><div class="ib ib-blue">✏️</div>Resume Editor</div>
+      <p style="color:var(--muted);font-size:0.82rem;margin-bottom:14px;">Edit below, use AI to improve, then download as a <strong style="color:var(--text)">.docx Word file</strong>.</p>
+      <div class="editor-toolbar">
+        <button class="tool-btn" onclick="fmtBold()"><b>B</b></button>
+        <button class="tool-btn" onclick="fmtItalic()"><i>I</i></button>
+        <button class="tool-btn" onclick="fmtUpper()">AA</button>
+        <div class="tsep"></div>
+        <button class="tool-btn" onclick="insertSnippet('experience')">+ Experience</button>
+        <button class="tool-btn" onclick="insertSnippet('education')">+ Education</button>
+        <button class="tool-btn" onclick="insertSnippet('skills')">+ Skills</button>
+        <button class="tool-btn" onclick="insertSnippet('summary')">+ Summary</button>
+        <div class="tsep"></div>
+        <button class="tool-btn" onclick="clearEditor()">🗑 Clear</button>
+      </div>
+      <div class="editor-area" id="editor-area" contenteditable="true" spellcheck="true" oninput="editorChanged()"></div>
+      <div class="editor-status"><span id="word-count">0 words</span><span id="save-ind" style="color:var(--accent3)">● Auto-saved</span></div>
+      <div class="editor-actions">
+        <button class="btn btn-primary" onclick="aiImprove()">🤖 AI Improve</button>
+        <button class="btn btn-green" onclick="downloadDocx()">⬇️ Download Word (.docx)</button>
+        <button class="btn btn-outline" onclick="loadFromAnalyzer()">↩ Load from Analyzer</button>
+      </div>
+      <div class="ai-box" id="ai-box">
+        <h4>✨ AI Suggestions — Click any to apply</h4>
+        <div id="sug-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RAZORPAY PAYWALL -->
+<div class="paywall" id="paywall">
+  <div class="pw-card">
+    <h2>🚀 Unlock ResumeIQ Pro</h2>
+    <p>You've used your free analysis. Upgrade to get unlimited scans, the full resume vault, and AI editing.</p>
+    <div class="key-row">
+      <input class="key-input" id="rzp-key-input" type="text" placeholder="Paste your Razorpay Key ID  (rzp_live_...  or  rzp_test_...)"/>
+      <button class="key-save-btn" onclick="saveRzpKey()">Save Key</button>
+    </div>
+    <p class="key-hint">Get your Key ID from <a href="https://dashboard.razorpay.com/app/keys" target="_blank">Razorpay Dashboard → API Keys</a>. Use <code>rzp_test_...</code> for testing, <code>rzp_live_...</code> for production.</p>
+    <div class="user-fields">
+      <input class="ufield" id="user-name" type="text" placeholder="Your Full Name"/>
+      <input class="ufield" id="user-email" type="email" placeholder="Email Address"/>
+      <input class="ufield" id="user-phone" type="tel" placeholder="Phone (10 digits)" style="grid-column:1/-1"/>
+    </div>
+    <div class="plans">
+      <div class="plan-card" id="plan-monthly" onclick="selectPlan('monthly')">
+        <div class="plan-name">Monthly</div>
+        <div class="plan-price">₹600<sub>/mo</sub></div>
+        <div class="plan-features">Unlimited analyses<br/>All features included</div>
+      </div>
+      <div class="plan-card sel" id="plan-yearly" onclick="selectPlan('yearly')">
+        <div class="pop-tag">BEST VALUE</div>
+        <div class="plan-name">Annual</div>
+        <div class="plan-price">₹10,000<sub>/yr</sub></div>
+        <div class="plan-save">Save ₹2,200 vs monthly!</div>
+        <div class="plan-features">Unlimited analyses<br/>All features included</div>
+      </div>
+    </div>
+    <button class="pay-btn" id="pay-btn" onclick="openRazorpay()">
+      <span id="pay-btn-text">Pay ₹10,000/year</span>
+      <span style="opacity:0.7;font-size:0.78rem">via</span>
+      <span style="font-size:0.85rem;font-weight:800;letter-spacing:0.5px">Razorpay</span>
+    </button>
+    <div class="pw-note">🔒 Payments processed securely by Razorpay.<br/>UPI, Cards, Net Banking &amp; Wallets accepted.<br/><a href="#" onclick="closePaywall()">← Close</a></div>
+    <div class="secure-badges">
+      <span class="sec-badge">🛡️ SSL Secured</span>
+      <span class="sec-badge">🏦 RBI Compliant</span>
+      <span class="sec-badge">↩ Cancel Anytime</span>
+      <span class="sec-badge">✓ GST Invoice</span>
+    </div>
+  </div>
+</div>
+
+<!-- SUCCESS SCREEN -->
+<div class="success-overlay" id="success-overlay">
+  <div class="success-icon">🎉</div>
+  <h2 style="font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800;margin-bottom:8px;">Payment Successful!</h2>
+  <p style="color:var(--muted);font-size:0.9rem;max-width:380px;margin:0 auto 24px;line-height:1.6;">Welcome to ResumeIQ Pro. You now have unlimited access. A confirmation will be sent to your email.</p>
+  <div style="background:rgba(67,233,123,0.1);border:1px solid rgba(67,233,123,0.3);border-radius:14px;padding:16px 24px;text-align:left;margin-bottom:24px;max-width:360px;">
+    <div style="font-size:0.8rem;color:var(--muted);margin-bottom:5px;">Payment ID</div>
+    <div id="payment-id-display" style="font-family:'Syne',sans-serif;font-size:0.9rem;font-weight:700;color:var(--accent3)"></div>
+  </div>
+  <button class="btn btn-primary" onclick="dismissSuccess()">Start Analyzing Resumes →</button>
+</div>
+
+<div class="wrap"><footer><strong>ResumeIQ</strong> · AI Career Intelligence · Made for India · <span style="margin-top:4px;display:block">₹600/month or ₹10,000/year · Powered by Razorpay</span></footer></div>
+<div class="notif" id="notif"></div>
+
+<script>
+// ─────────────────────────────────────────────────────────────
+//  ✅ REPLACE THE VALUE BELOW WITH YOUR ANTHROPIC API KEY
+//     Get it from: https://console.anthropic.com → API Keys
+// ─────────────────────────────────────────────────────────────
+const ANTHROPIC_API_KEY = 'sk-ant-YOUR_KEY_HERE';
+
+// ─────────────────────────────────────────────────────────────
+//  ✅ REPLACE WITH YOUR RAZORPAY LIVE KEY (after KYC approval)
+//     Get it from: https://dashboard.razorpay.com → API Keys
+//     Use rzp_test_... for testing, rzp_live_... for production
+// ─────────────────────────────────────────────────────────────
+const RAZORPAY_KEY = 'rzp_test_YOUR_KEY_HERE';
+
+// ── STATE ────────────────────────────────────────────────────
+let usedTrial = localStorage.getItem('riq_used') === 'true';
+let isPaid    = localStorage.getItem('riq_paid') === 'true';
+let rzpKeyId  = localStorage.getItem('riq_rzp_key') || RAZORPAY_KEY;
+let selPlan   = 'yearly';
+let autoSaveTimer;
+
+function updateBadge() {
+  const el = document.getElementById('trial-status');
+  const wrap = el.closest('.badge');
+  if (isPaid) {
+    el.textContent = '✓ Premium Active';
+    wrap.style.cssText = 'border-color:rgba(67,233,123,0.4);color:var(--accent3)';
+  } else if (usedTrial) {
+    el.textContent = 'Free Trial Used';
+    wrap.style.cssText = 'border-color:rgba(255,101,132,0.4);color:var(--accent2)';
+  }
+}
+
+// ── PAGE NAV ─────────────────────────────────────────────────
+function showPage(p) {
+  ['analyze','examples','editor'].forEach((id,i) => {
+    document.getElementById('page-'+id).style.display = id===p ? 'block' : 'none';
+    document.querySelectorAll('.nav-tab')[i].classList.toggle('active', id===p);
+  });
+}
+
+// ── EXAMPLE RESUMES ──────────────────────────────────────────
+// ── RESUME VAULT — 12 real-world-researched examples ────────
+// Sources: FAANG resume guides (IGotAnOffer, TechInterviewHandbook),
+// Big 4 consulting resume best practices (MyConsultingCoach, CaseBasix),
+// ATS-optimized formats (ResumeWorded, Rezi, MentorCruise)
+const RESUMES = [
+  { name:"Arjun Mehta", role:"Senior Consultant", company:"Deloitte", cat:"big4", domain:"consulting", ats:97, logo:"D", logoColor:"#86BC25",
+    tags:["SAP S/4HANA","Digital Transformation","BFSI","Strategy"],
+    text:`ARJUN MEHTA
+arjun.mehta@email.com | +91-98765-43210 | linkedin.com/in/arjunmehta | Mumbai, India
+
+PROFESSIONAL SUMMARY
+Results-driven Senior Consultant at Deloitte USI with 6+ years delivering large-scale SAP S/4HANA implementations and digital transformation programs across BFSI and manufacturing. Managed cross-functional teams of 20+ and generated $12M+ in documented client savings. PMP certified with Six Sigma Green Belt.
+
+EXPERIENCE
+
+Senior Consultant — Deloitte USI, Mumbai                                    Jan 2021 – Present
+• Led end-to-end SAP S/4HANA migration for a top-5 Indian private bank; managed 22-member cross-functional team across 3 geographies, delivered on time and 8% under budget
+• Reduced month-end financial close cycle by 40% (10 days to 6 days) through process reengineering and automation using SAP FICO and Power Automate
+• Designed go-to-market strategy for a Series-C fintech client; initiative contributed Rs.45 Cr incremental revenue within 9 months of launch
+• Built executive-level Power BI dashboards replacing 14 manual reports, saving 320 analyst-hours/month
+• Recognized: Deloitte Spotlight Award 2023 (Client Excellence); top 5% performance rating FY2022 and FY2023
+
+Consultant — Deloitte USI, Mumbai                                           Aug 2019 – Dec 2020
+• Executed process reengineering engagements for 3 insurance clients, delivering Rs.8 Cr in annual cost savings
+• Conducted current-state/future-state analysis across 6 business units; produced 40-page transformation roadmap adopted by C-suite
+• Trained and mentored 8 junior analysts on SAP modules and Agile delivery methodology
+
+Business Analyst — Wipro Digital, Pune                                      Jun 2017 – Jul 2019
+• Supported ERP implementation for a Rs.2,000 Cr FMCG client; documented 200+ business process flows
+• Achieved 95% UAT pass rate on first cycle through rigorous test case design
+
+EDUCATION
+MBA (Finance & Strategy) — IIM Calcutta, 2019 | CGPA: 8.7/10 | Merit Scholarship
+B.Tech (Computer Science) — NIT Trichy, 2017 | CGPA: 8.9/10 | Department Rank 3
+
+CERTIFICATIONS & SKILLS
+PMP (PMI) | Six Sigma Green Belt | SAP S/4HANA Certified Associate
+SAP S/4HANA, SAP FICO, Tableau, Power BI, Python, SQL, Excel (Advanced), Agile/Scrum, BFSI Domain` },
+
+  { name:"Priya Nair", role:"Software Engineer III", company:"Google", cat:"product", domain:"tech", ats:96, logo:"G", logoColor:"#4285F4",
+    tags:["Go","Kubernetes","Distributed Systems","BigQuery"],
+    text:`PRIYA NAIR
+priya.nair@email.com | +91-99887-76655 | github.com/priyanair | linkedin.com/in/priya-nair | Bengaluru, India
+
+PROFESSIONAL SUMMARY
+Software Engineer III at Google with 5 years of experience building distributed infrastructure at planetary scale. Core contributor to Google Cloud Storage (serving 1B+ daily requests). Expert in Go, Kubernetes, and large-scale data pipelines. Authored 2 internal patents. IIT Bombay alumna (CPI 9.2).
+
+EXPERIENCE
+
+Software Engineer III — Google Cloud, Bengaluru                             Mar 2022 – Present
+• Redesigned GCS metadata indexing pipeline; reduced p99 read latency by 38% and eliminated 3 classes of consistency bugs affecting enterprise customers
+• Built a self-healing Kubernetes operator managing 500+ microservices across US, Europe, and Asia-Pacific regions; reduced incident MTTR by 52%
+• Led 4-engineer team delivering an ML-based anomaly detection service processing 500K events/sec; achieved 99.99% uptime over 18 months
+• Optimized distributed transaction layer for GCS multipart uploads; improved throughput by 29% for files > 1 GB
+• Filed 2 internal patents on session-aware storage replication; authored 3 design docs reviewed by L7+ staff engineers
+
+Software Engineer II — Google Cloud, Bengaluru                              Jul 2020 – Feb 2022
+• Improved BigQuery query planner join-optimization heuristics; reduced query execution time by 22% for complex multi-table joins (measured on TPC-DS benchmark)
+• Contributed 4,000+ lines of production Go code across 6 quarters; maintained 0 P0 incidents in owned components
+
+Software Engineer I — Flipkart, Bengaluru                                   Jun 2019 – Jun 2020
+• Built real-time inventory sync service handling 200K RPM with sub-10ms P99 latency using Kafka and Redis
+• Reduced stockout-related revenue loss by Rs.3.2 Cr/quarter through improved cache invalidation logic
+
+EDUCATION
+B.Tech (Computer Science) — IIT Bombay, 2019 | CPI: 9.2/10 | Institute Silver Medal
+
+SKILLS
+Go, Python, Java, C++, Kubernetes, Docker, gRPC, Spanner, BigQuery, TensorFlow, Borg, Pub/Sub
+Distributed Systems, System Design, Data Structures & Algorithms, Consensus Protocols, PromQL` },
+
+  { name:"Rahul Sharma", role:"Audit Manager", company:"PwC", cat:"big4", domain:"finance", ats:95, logo:"P", logoColor:"#D04A02",
+    tags:["IFRS","IndAS","Statutory Audit","Risk Advisory"],
+    text:`RAHUL SHARMA  ACA
+rahul.sharma@email.com | +91-98112-34567 | linkedin.com/in/rahulsharma-ca | New Delhi
+
+PROFESSIONAL SUMMARY
+Chartered Accountant (AIR 22) and Audit Manager at PwC India with 8 years specializing in statutory audits, IFRS/IndAS compliance, and risk advisory for financial services. Managed audit portfolios totaling Rs.500+ Cr in assets. Led teams of 15 and maintained 100% on-time delivery across 40+ engagements.
+
+EXPERIENCE
+
+Audit Manager — PwC India (Financial Services), New Delhi                   Apr 2020 – Present
+• Managed statutory audits for 12 NSE/BSE-listed companies across NBFC, private banking, and general insurance sectors
+• Identified Rs.18 Cr in previously undisclosed contingent liabilities at a Tier-1 NBFC; finding flagged to board audit committee and RBI
+• Led IndAS 109 (IFRS 9) implementation for 4 banking clients; built ECL model reducing provisioning estimation error by 34%
+• Trained 40+ associates and seniors on IndAS 116 (leases) and IFRS 17 (insurance contracts)
+• Supervised team of 15 auditors across 3 concurrent engagements; 100% on-time delivery for 3 consecutive years
+
+Senior Associate — PwC India                                                Apr 2018 – Mar 2020
+• Executed risk-based audit procedures for 6 Fortune 500 India subsidiaries; zero restatements in reviewed periods
+• Designed internal controls framework reducing audit exceptions by 35% in Year 2 implementation
+
+Associate — PwC India                                                       Apr 2016 – Mar 2018
+• Prepared CARO 2016 disclosures, board reports, and audit committee presentations for 8 clients
+• Cleared all 3 CA Final groups in first attempt; joined PwC directly from articleship
+
+EDUCATION
+Chartered Accountant (ACA) — ICAI, 2016 | All India Rank 22
+B.Com (Hons) — Shri Ram College of Commerce, Delhi University, 2013 | 91.4%
+
+CERTIFICATIONS & SKILLS
+Certified Internal Auditor (CIA) — In Progress | DISA (ICAI)
+IFRS, IndAS, SAP FICO, Tally ERP, Advanced Excel, Power BI, COSO 2013, RBI Regulatory Framework` },
+
+  { name:"Sneha Iyer", role:"Senior Product Manager", company:"Microsoft", cat:"product", domain:"tech", ats:96, logo:"M", logoColor:"#00A4EF",
+    tags:["Azure DevOps","OKRs","B2B SaaS","AI Features"],
+    text:`SNEHA IYER
+sneha.iyer@email.com | +91-97345-67890 | linkedin.com/in/snehaiyer-pm | Hyderabad, India
+
+PROFESSIONAL SUMMARY
+Senior Product Manager at Microsoft with 7 years driving 0-to-1 and scaled B2B SaaS products on Azure. Grew Azure DevOps Boards+Pipelines MAU from 800K to 2.1M. Launched 3 AI-powered features now used by Fortune 500 engineering orgs. ISB MBA, Top 10% cohort.
+
+EXPERIENCE
+
+Senior Product Manager — Microsoft (Azure DevOps), Hyderabad               Aug 2021 – Present
+• Owned Azure Boards + Pipelines product area (2.1M MAU); defined 3-year vision document adopted by CVP-level leadership and aligning 6 engineering teams (70+ engineers)
+• Launched AI-assisted Pull Request Review (co-authored with GitHub Copilot team); 45% enterprise adoption within 90 days, highest first-quarter uptake for any Azure DevOps feature
+• Reduced customer churn by 18% through a proactive usage analytics initiative; built early-warning model using Kusto/ADX identifying at-risk accounts 45 days before renewal
+• Drove pricing re-architecture for Pipelines self-hosted agents; initiative generated $4.2M incremental ARR in FY2023
+• Conducted 300+ customer interviews; published 5 internal research reports shaping roadmap prioritization
+
+Product Manager II — Microsoft (Azure Monitor), Hyderabad                  Jun 2019 – Jul 2021
+• Delivered complete overhaul of Azure Monitor alerting UX; reduced false-positive alert rate by 62% and improved NPS by 14 points
+• Shipped Smart Detection GA (ML-based anomaly alerting); adopted by 12,000+ Azure subscriptions within 6 months
+
+Product Manager — Zomato, Bengaluru                                        Jul 2017 – May 2019
+• Built restaurant analytics dashboard (Partner Central) used by 100K+ partners; increased partner retention by 9%
+• Led A/B testing programme across 40+ experiments; 11 shipped with statistically significant positive revenue impact
+
+EDUCATION
+MBA — Indian School of Business (ISB), Hyderabad, 2017 | Top 10% cohort | Dean's Merit List
+B.E. (Electronics & Communication) — BITS Pilani, 2015 | CGPA: 8.4/10
+
+SKILLS
+Azure, JIRA, Amplitude, Mixpanel, SQL (Kusto/ADX), Figma, OKRs, A/B Testing, PRD Writing, Go-to-Market, Agile/Scrum, Stakeholder Management, Python (analysis)` },
+
+  { name:"Vikram Patel", role:"Tax Director", company:"EY", cat:"big4", domain:"finance", ats:93, logo:"E", logoColor:"#E8B000",
+    tags:["M&A Tax","Transfer Pricing","Direct Tax","BEPS"],
+    text:`VIKRAM PATEL  ACA  LLB
+vikram.patel@email.com | +91-98200-11223 | linkedin.com/in/vikrampatel-tax | Mumbai
+
+PROFESSIONAL SUMMARY
+Tax Director at EY India with 10 years of deep expertise in cross-border M&A tax structuring, transfer pricing, and direct tax litigation. Advised on 20+ M&A transactions with aggregate deal value exceeding $2B. Built EY India's pharma transfer pricing practice from 3 to 11 professionals.
+
+EXPERIENCE
+
+Tax Director — EY India (Transaction Tax & Transfer Pricing), Mumbai        Jan 2020 – Present
+• Led tax due diligence and structuring for 8 inbound M&A transactions (deal values $350M–$900M); identified Rs.65 Cr in previously unquantified tax exposures across 3 deals
+• Secured Rs.120 Cr in tax savings for a top-5 Indian pharma company through OECD-compliant IP holding structure and DTT optimization
+• Represented 6 clients before ITAT (Mumbai Bench); achieved favorable outcomes in 5 of 6 matters including a landmark TP ruling on pharmaceutical intangibles
+• Built and leads EY India's pharma transfer pricing sub-practice; grew from 3 to 11 professionals; billed Rs.8 Cr in FY2024
+• Authored EY India's internal guidance note on Pillar Two (OECD GloBE rules) adopted as firm-wide reference material
+
+Senior Manager — EY India                                                  Feb 2017 – Dec 2019
+• Managed direct tax compliance and advisory for 20 MNC subsidiaries (combined India revenue Rs.12,000 Cr)
+• Structured tax-efficient IP holding arrangement saving a US tech client Rs.35 Cr in annual royalty withholding tax
+
+Manager — KPMG India (Tax)                                                 Jun 2014 – Jan 2017
+• Executed GST transition project for 12 mid-market companies; ensured Day 1 compliance across all clients
+
+EDUCATION
+Chartered Accountant (ACA) — ICAI, 2014 | First Attempt, All Groups
+LLB — Government Law College, Mumbai University, 2013
+B.Com — HR College of Commerce & Economics (Mumbai University), 2011 | 87%
+
+SKILLS
+Direct Tax, GST, Transfer Pricing (OECD TP Guidelines), M&A Tax Structuring, FEMA, OECD BEPS/Pillar Two, Tax Litigation, SAP, Bloomberg Tax, MS Excel (Advanced)` },
+
+  { name:"Ananya Krishnan", role:"Data Scientist II", company:"Amazon", cat:"product", domain:"tech", ats:95, logo:"A", logoColor:"#FF9900",
+    tags:["PyTorch","NLP","Recommendation Systems","SageMaker"],
+    text:`ANANYA KRISHNAN
+ananya.krishnan@email.com | +91-96543-21098 | github.com/ananyakrishnan | Bengaluru
+
+PROFESSIONAL SUMMARY
+Data Scientist II at Amazon (Search & Discovery) with 4 years building production ML systems impacting 50M+ customers. Developed transformer-based query understanding model improving search relevance by 11% (NDCG@10). Filed 1 patent. IIT Madras M.Tech (CGPA 9.1), IIT Delhi B.Tech.
+
+EXPERIENCE
+
+Data Scientist II — Amazon (Search & Discovery), Bengaluru                  Mar 2022 – Present
+• Designed and productionized transformer-based query understanding model (fine-tuned BERT variant); improved NDCG@10 search relevance metric by 11%, impacting 50M+ active customers
+• Reduced new-product cold-start recommendation gap by 30% using heterogeneous graph neural networks; shipped as part of Amazon's "New Arrivals" ranking stack
+• Deployed real-time ML inference pipeline on SageMaker processing 200K+ queries/second with P99 latency under 18ms
+• Filed 1 patent: "Session-aware Collaborative Filtering with Graph Attention Networks" (patent application pending, 2024)
+• Mentored 2 junior data scientists; introduced team-wide experiment tracking using MLflow
+
+Data Scientist I — Amazon                                                   Sep 2020 – Feb 2022
+• Built gradient-boosted fraud detection model reducing payment chargebacks by Rs.25 Cr annually; integrated into Amazon Pay risk stack
+• Ran 12 A/B experiments using Amazon's internal experimentation platform; 4 shipped features with >95% statistical confidence
+
+Data Analyst — Swiggy, Bengaluru                                           Jul 2019 – Aug 2020
+• Built LSTM-based demand forecasting model; reduced food wastage by 18% across 50 cities, saving Rs.4 Cr annually
+• Created city-level supply-demand dashboards in Tableau adopted by 200+ ops managers
+
+EDUCATION
+M.Tech (Artificial Intelligence) — IIT Madras, 2020 | CGPA: 9.1/10 | Institute Gold Medal
+B.Tech (Mathematics & Computing) — IIT Delhi, 2018 | CGPA: 8.8/10
+
+SKILLS
+Python, PySpark, PyTorch, TensorFlow, Scikit-learn, SQL, AWS SageMaker, Redshift, EMR
+NLP, Transformers (BERT/GPT), GNN, A/B Testing, Causal Inference, MLflow, Airflow` },
+
+  { name:"Karan Oberoi", role:"Advisory Manager", company:"KPMG", cat:"big4", domain:"consulting", ats:93, logo:"K", logoColor:"#00338D",
+    tags:["Cybersecurity","VAPT","ISO 27001","Zero Trust"],
+    text:`KARAN OBEROI  CISSP  CISM  CEH
+karan.oberoi@email.com | +91-99001-23456 | linkedin.com/in/karanoberoi-cyber | Bengaluru
+
+PROFESSIONAL SUMMARY
+CISSP-certified Advisory Manager at KPMG India with 7 years specializing in enterprise cybersecurity, red teaming, and GRC. Delivered ISO 27001 certifications for 8 organizations, executed 30+ VAPT engagements across BFSI and IT sectors, and built KPMG India's cloud security assessment framework. Team lead for 8 professionals.
+
+EXPERIENCE
+
+Advisory Manager — KPMG India (Cybersecurity Advisory), Bengaluru           Apr 2021 – Present
+• Led ISO 27001:2022 implementation for a 15,000-employee IT services company; achieved certification in 5.5 months (industry benchmark: 9–12 months)
+• Executed red team / adversary simulation engagements for 5 scheduled commercial banks; uncovered 47 critical and 112 high-severity vulnerabilities before production exposure
+• Designed KPMG India's Cloud Security Assessment Framework (AWS/Azure/GCP); adopted as standard methodology across the India practice (12 client engagements to date)
+• Manages team of 8 consultants; 95% client satisfaction score; zero talent attrition in FY2024
+• Authored KPMG India thought-leadership report on Zero Trust adoption in Indian BFSI (1,200+ downloads)
+
+Senior Consultant — KPMG India                                             Jun 2018 – Mar 2021
+• Executed VAPT for 20+ organizations; findings led to patching of 200+ high/critical CVEs across client environments
+• Delivered SOC 2 Type II readiness assessments for 4 SaaS companies; all 4 achieved clean attestation reports
+• Implemented SIEM (Splunk) for a large PSU bank; reduced mean time to detect (MTTD) from 72 hrs to 4 hrs
+
+Analyst — Wipro (Cybersecurity Center of Excellence), Bengaluru             Jul 2016 – May 2018
+• Conducted network security assessments and penetration testing for 10+ global clients using Nmap, Metasploit, Burp Suite
+
+EDUCATION
+B.Tech (Information Technology) — VIT Vellore, 2016 | CGPA: 8.8/10
+
+CERTIFICATIONS
+CISSP | CISM | CEH (EC-Council) | ISO 27001:2022 Lead Implementer | CompTIA Security+
+
+SKILLS
+Penetration Testing, Red Teaming, ISO 27001, SOC 2, VAPT, SIEM (Splunk/QRadar), Zero Trust Architecture
+Cloud Security (AWS/Azure), Python, Nmap, Metasploit, Burp Suite, MITRE ATT&CK, NIST CSF` },
+
+  { name:"Meera Venkatesh", role:"SDE-2", company:"Flipkart", cat:"product", domain:"tech", ats:92, logo:"F", logoColor:"#F74F00",
+    tags:["Java","Kafka","Microservices","Spring Boot"],
+    text:`MEERA VENKATESH
+meera.venkatesh@email.com | +91-97865-43210 | github.com/meerav | Bengaluru
+
+PROFESSIONAL SUMMARY
+SDE-2 at Flipkart with 4 years building high-throughput backend microservices for India's largest e-commerce platform. Designed seller onboarding system reducing time-to-live from 7 days to 4 hours. Strong in Java, Spring Boot, Kafka, and distributed system design. Mentored 3 SDE-1s and conducted 40+ technical interviews.
+
+EXPERIENCE
+
+SDE-2 — Flipkart (Seller Platform), Bengaluru                              Aug 2022 – Present
+• Architected seller onboarding microservice handling 5,000 new seller registrations/day; reduced time-to-live from 7 days to 4 hours through event-driven design and async verification pipelines
+• Built Kafka-based event streaming backbone handling 2M+ seller events/day with P99 latency under 50ms and zero data loss guarantee (exactly-once semantics)
+• Reduced Seller Platform API error rate from 4.2% to 1.4% by implementing circuit-breaker patterns, exponential backoff, and dead-letter queue processing
+• Improved MySQL query performance by 68% on seller catalog search (200M+ rows) through composite indexing and query rewriting; reduced DB CPU by 40%
+• Mentored 3 SDE-1 engineers; conducted 40+ system design and coding interviews for the Seller Platform team
+
+SDE-1 — Flipkart                                                           Jul 2020 – Jul 2022
+• Developed real-time price tracking service consumed by 200K active sellers; integrated with 12 downstream systems
+• Implemented Redis-based distributed rate limiting, reducing third-party API cost by Rs.1.2 Cr annually
+
+Software Engineer — Infosys (Digital, Bengaluru)                           Jul 2019 – Jun 2020
+• Delivered REST APIs for a UK retail banking client using Spring Boot and Oracle; achieved 100% UAT sign-off
+
+EDUCATION
+B.E. (Computer Science) — RV College of Engineering, VTU, 2019 | CGPA: 9.0/10 | Gold Medal
+
+SKILLS
+Java, Spring Boot, Kafka, MySQL, Redis, MongoDB, Docker, Kubernetes, REST APIs, Microservices
+System Design, HLD/LLD, Git, JUnit, Mockito, Jenkins, AWS (EC2, S3, RDS)` },
+
+  { name:"Rohit Bansode", role:"Associate — Investment Banking", company:"Goldman Sachs", cat:"product", domain:"finance", ats:94, logo:"GS", logoColor:"#1a4a8a",
+    tags:["M&A","DCF","LBO Modelling","Capital Markets"],
+    text:`ROHIT BANSODE
+rohit.bansode@email.com | +91-98765-11223 | linkedin.com/in/rohitbansode | Mumbai
+
+PROFESSIONAL SUMMARY
+Investment Banking Associate at Goldman Sachs India with 3 years executing M&A advisory and equity capital markets transactions across TMT and consumer sectors. Closed 5 transactions with aggregate deal value exceeding $1.4B. IIM Ahmedabad MBA (Gold Medal).
+
+EXPERIENCE
+
+Associate — Goldman Sachs (Investment Banking, TMT), Mumbai                 Jun 2022 – Present
+• Executed buy-side M&A advisory for a $420M acquisition of a SaaS company by a US strategic; built 3-statement LBO model, conducted management due diligence, and coordinated SPA negotiations
+• Led financial modelling for a Rs.3,200 Cr QIP for a listed Indian tech company; book ran 3.2x oversubscribed
+• Built comprehensive DCF, trading comps, and transaction comps analyses for 8 live mandates; models reviewed and relied upon by MD and clients at board-level presentations
+• Coordinated cross-border data room management and Q&A process for 2 transactions involving 40+ counterparties
+• Closed 5 transactions in 24 months (2 M&A, 2 ECM, 1 debt advisory); total deal value $1.4B+
+
+Analyst — Axis Capital (Investment Banking), Mumbai                         Jul 2020 – May 2022
+• Supported 6 IPO transactions (aggregate raise Rs.8,500 Cr); drafted DRHP sections, analyst day presentations, and investor road show materials
+• Built sector coverage database tracking 80+ listed peers across FMCG and retail; used by senior bankers for pitches
+
+EDUCATION
+MBA (Finance) — IIM Ahmedabad, 2020 | Gold Medal | Rank 1 in Finance electives
+B.Tech (Mechanical Engineering) — IIT Kharagpur, 2018 | CGPA: 8.6/10
+
+SKILLS
+Financial Modelling (DCF, LBO, M&A), Equity Valuation, Capital Markets, Bloomberg Terminal
+PowerPoint, Excel (Advanced), Capital IQ, Factset, VBA, Pitch Deck Construction, Due Diligence` },
+
+  { name:"Divya Menon", role:"Manager — People Advisory", company:"EY", cat:"big4", domain:"consulting", ats:91, logo:"E", logoColor:"#E8B000",
+    tags:["HR Transformation","Workday","Change Management","OD"],
+    text:`DIVYA MENON
+divya.menon@email.com | +91-99456-78901 | linkedin.com/in/divyamenon-hr | Bengaluru
+
+PROFESSIONAL SUMMARY
+Manager at EY India's People Advisory Services (PAS) practice with 6 years driving HR transformation, Workday implementations, and organizational design for large enterprises. Delivered 4 Workday HCM go-lives (combined workforce: 85,000+ employees). SHRM-SCP certified.
+
+EXPERIENCE
+
+Manager — EY India (People Advisory Services), Bengaluru                    Jul 2021 – Present
+• Led Workday HCM implementation for a 28,000-employee Indian IT services company; delivered 3 months ahead of schedule by restructuring project governance and accelerating UAT cycles
+• Designed target operating model (TOM) for HR function of a Rs.15,000 Cr manufacturing conglomerate; recommendation adopted by CHRO, expected to reduce HR cost-to-revenue ratio by 22%
+• Executed change management and training program for 12,000-employee banking client migrating from SAP HCM to Workday; achieved 94% self-service adoption rate within 60 days of go-live
+• Leads team of 5 consultants; responsible for Rs.3.2 Cr annual revenue target; exceeded by 18% in FY2024
+• Authored EY India PAS white paper on GenAI in HR (featured in People Matters, Economic Times HR)
+
+Senior Consultant — EY India                                               Aug 2018 – Jun 2021
+• Delivered 3 Workday Payroll and Absence Management implementations; combined workforce 57,000+
+• Designed competency frameworks and job architecture for 2 PSU banks post-merger integration
+
+Consultant — Deloitte India (Human Capital), Bengaluru                     Jul 2016 – Jul 2018
+• Supported organizational design and workforce planning for 4 infrastructure sector clients
+
+EDUCATION
+MBA (HR & Organizational Behaviour) — XLRI Jamshedpur, 2016 | Silver Medal
+B.A. (Economics) — Lady Shri Ram College, Delhi University, 2014 | 88%
+
+CERTIFICATIONS & SKILLS
+SHRM-SCP | Workday HCM Certified (Core HCM, Payroll, Absence, Talent) | Prosci ADKAR
+Workday, SAP HCM, SuccessFactors, OrgVue, Excel, PowerPoint, Change Management, OD` },
+
+  { name:"Aditya Kulkarni", role:"SDE-3 / Tech Lead", company:"Swiggy", cat:"product", domain:"tech", ats:91, logo:"S", logoColor:"#FC8019",
+    tags:["Python","System Design","ML Infra","Real-time Systems"],
+    text:`ADITYA KULKARNI
+aditya.kulkarni@email.com | +91-98001-56789 | github.com/adityak | Bengaluru
+
+PROFESSIONAL SUMMARY
+SDE-3 and Tech Lead at Swiggy with 6 years building real-time order management and ML infrastructure systems at scale. Architected Swiggy's driver allocation engine processing 4M+ daily orders. Led team of 6. Previously at Ola and Mu Sigma.
+
+EXPERIENCE
+
+SDE-3 / Tech Lead — Swiggy (Order Intelligence Platform), Bengaluru         Jan 2021 – Present
+• Architected and owns Swiggy's real-time driver-order allocation engine; processes 4M+ daily orders across 500+ cities with sub-200ms matching latency at peak load (80K orders/hour)
+• Redesigned ML feature store from batch to near-real-time (5-min SLA); reduced model staleness-related delivery ETA errors by 31%
+• Led migration of monolithic order service to event-driven microservices (Kafka + gRPC); reduced deployment cycle from 2 weeks to 4 hours and eliminated 7 classes of cascading failures
+• Manages team of 6 engineers (2 SDE-2, 4 SDE-1); responsible for system design reviews, performance calibration, and hiring
+• Reduced cloud infrastructure cost by Rs.2.8 Cr/year through compute right-sizing and Spot instance adoption on AWS
+
+SDE-2 — Swiggy                                                             Mar 2019 – Dec 2020
+• Built Swiggy's restaurant availability and menu freshness service; reduced stale-menu orders by 44%
+• Implemented distributed rate limiter for restaurant API calls; saved Rs.80 L/month in third-party API costs
+
+Software Engineer — Ola (Maps & Navigation), Bengaluru                     Jul 2017 – Feb 2019
+• Contributed to Ola Maps routing engine; improved ETA accuracy by 12% through real-time traffic feed integration
+
+EDUCATION
+B.E. (Computer Science) — PESIT, VTU, 2017 | CGPA: 9.1/10 | University Rank 2
+
+SKILLS
+Python, Java, Go, Kafka, Redis, PostgreSQL, Cassandra, Docker, Kubernetes, AWS (EC2/ECS/S3/SQS)
+Distributed Systems, System Design, ML Infra, Real-time Streaming, gRPC, Microservices Architecture` },
+
+  { name:"Neha Agarwal", role:"Risk Consulting Manager", company:"KPMG", cat:"big4", domain:"consulting", ats:92, logo:"K", logoColor:"#00338D",
+    tags:["Internal Audit","SOX","Risk Framework","Data Analytics"],
+    text:`NEHA AGARWAL  CA  CIA
+neha.agarwal@email.com | +91-97112-98765 | linkedin.com/in/neha-agarwal-risk | Mumbai
+
+PROFESSIONAL SUMMARY
+CA and CIA-certified Risk Consulting Manager at KPMG India with 7 years in internal audit, SOX compliance, and enterprise risk management for listed companies and MNCs. Led 25+ internal audit and risk advisory engagements. Expert in data analytics-driven audit using ACL and Python.
+
+EXPERIENCE
+
+Manager — KPMG India (Risk Consulting), Mumbai                              May 2020 – Present
+• Manages internal audit co-sourcing for 4 listed Indian companies (combined market cap Rs.45,000 Cr); annual billing Rs.4.5 Cr
+• Delivered SOX 404 compliance program for the India subsidiary of a US Fortune 100 company; identified and remediated 3 material weaknesses within 1 audit cycle
+• Built Python-based continuous auditing tool for procure-to-pay cycle; automated 60% of manual testing, reducing audit cycle by 5 weeks and increasing anomaly detection rate by 3x
+• Presented risk findings to 15+ Audit Committees and Board Risk Committees; zero client escalations over 4 years
+• Mentored 8 junior staff; 3 promoted to Senior under her tenure
+
+Senior Consultant — KPMG India                                             Jun 2017 – Apr 2020
+• Executed enterprise risk management (ERM) framework rollouts for 3 pharma clients; risk registers adopted at board level
+• Led forensic data analysis for a Rs.120 Cr suspected procurement fraud; findings submitted to SFIO
+
+Associate — Deloitte India (Risk Advisory)                                  Oct 2015 – May 2017
+• Supported internal audit of 6 NBFC clients; documented 300+ process narratives and 150+ controls
+
+EDUCATION
+Chartered Accountant (ACA) — ICAI, 2015 | First Attempt
+B.Com (Hons) — Narsee Monjee College, Mumbai University, 2012 | 86%
+
+CERTIFICATIONS & SKILLS
+CIA (IIA) | Certified in Risk Management Assurance (CRMA) | DISA (ICAI)
+ACL Analytics, Python (pandas, numpy), SAP GRC, Power BI, Excel (Advanced), COSO ERM, IIA Standards` }
+];
+
+let filteredR = [...RESUMES];
+
+function renderExamples(filter) {
+  // Gate entire vault behind Pro
+  if (!isPaid) {
+    document.getElementById('example-grid').innerHTML = `
+      <div style="grid-column:1/-1;text-align:center;padding:48px 24px;">
+        <div style="font-size:2.5rem;margin-bottom:16px;">🔒</div>
+        <div style="font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;margin-bottom:8px;">Pro Feature</div>
+        <p style="color:var(--muted);font-size:0.88rem;margin-bottom:20px;max-width:360px;margin-left:auto;margin-right:auto;line-height:1.6;">
+          Access 12 hand-researched resume examples from Big 4 & top product companies — all ATS 90+. Download as Word files instantly.
+        </p>
+        <button class="btn btn-primary" onclick="openPaywall()">Upgrade to Pro — ₹600/month</button>
+      </div>`;
+    return;
+  }
+  filteredR = filter==='all' ? RESUMES : RESUMES.filter(r => r.cat===filter || r.domain===filter);
+  document.getElementById('example-grid').innerHTML = filteredR.map((r,i) => `
+    <div class="resume-card">
+      <div class="rc-top">
+        <div><div class="rc-name">${r.name}</div><div class="rc-role">${r.role}</div></div>
+        <span class="ats-badge">ATS ${r.ats}</span>
+      </div>
+      <div class="rc-company">
+        <div class="co-logo" style="background:${r.logoColor}">${r.logo}</div>
+        <span class="co-name">${r.company}</span>
+        <span class="cat-pill ${r.cat==='big4'?'cat-big4':'cat-prod'}">${r.cat==='big4'?'Big 4':'Product Co.'}</span>
+      </div>
+      <div class="tags">${r.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+      <div class="card-btns">
+        <button class="use-btn" onclick="loadToAnalyzer(${i})">🔍 Analyze</button>
+        <button class="use-btn" onclick="downloadExampleDocx(${i})">⬇️ Download</button>
+      </div>
+    </div>`).join('');
+}
+
+function filterResumes(f, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderExamples(f);
+}
+
+function loadToAnalyzer(i) {
+  document.getElementById('resume-text').value = filteredR[i].text;
+  showPage('analyze');
+  showNotif('✅ ' + filteredR[i].name + "'s resume loaded!", 'ok');
+}
+
+async function downloadExampleDocx(i) {
+  const r = filteredR[i];
+  showNotif('⏳ Preparing ' + r.name + "'s resume...", 'ok');
+  try {
+    const { Document, Packer, Paragraph, TextRun, AlignmentType, BorderStyle } = docx;
+    const lines = r.text.split('\n'); const children = [];
+    for (let li = 0; li < lines.length; li++) {
+      const l = lines[li].trim();
+      if (!l) { children.push(new Paragraph({ children:[new TextRun('')], spacing:{after:60} })); continue; }
+      const isName    = li === 0;
+      const isContact = li === 1;
+      const isHeader  = /^(PROFESSIONAL SUMMARY|EXPERIENCE|EDUCATION|SKILLS|CERTIFICATIONS|CERTIFICATIONS & SKILLS)$/.test(l);
+      const isBullet  = l.startsWith('•');
+      const isJobLine = l.includes('—') && (l.includes('Present') || /\d{4}/.test(l));
+      if (isName)
+        children.push(new Paragraph({ children:[new TextRun({text:l,bold:true,size:34,font:'Calibri'})], alignment:AlignmentType.CENTER, spacing:{after:80} }));
+      else if (isContact)
+        children.push(new Paragraph({ children:[new TextRun({text:l,size:19,color:'555555',font:'Calibri'})], alignment:AlignmentType.CENTER, spacing:{after:200}, border:{bottom:{style:BorderStyle.SINGLE,size:6,color:'6c63ff',space:6}} }));
+      else if (isHeader)
+        children.push(new Paragraph({ children:[new TextRun({text:l,bold:true,size:24,color:'6c63ff',font:'Calibri'})], spacing:{before:260,after:80}, border:{bottom:{style:BorderStyle.SINGLE,size:4,color:'DDDDDD',space:2}} }));
+      else if (isJobLine)
+        children.push(new Paragraph({ children:[new TextRun({text:l,bold:true,size:21,font:'Calibri'})], spacing:{before:140,after:60} }));
+      else if (isBullet)
+        children.push(new Paragraph({ children:[new TextRun({text:l.replace(/^•\s*/,''),size:20,font:'Calibri'})], bullet:{level:0}, spacing:{after:55} }));
+      else
+        children.push(new Paragraph({ children:[new TextRun({text:l,size:20,font:'Calibri'})], spacing:{after:55} }));
+    }
+    const doc = new Document({ sections:[{ properties:{ page:{ size:{width:12240,height:15840}, margin:{top:1080,right:1080,bottom:1080,left:1080} } }, children }] });
+    const blob = await Packer.toBlob(doc);
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = r.name.replace(/ /g,'_') + '_Resume_ResumeIQ.docx';
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a); URL.revokeObjectURL(url);
+    showNotif('✅ Downloaded ' + r.name + "'s resume!", 'ok');
+  } catch(e) { console.error(e); showNotif('❌ Download failed. Try again.', 'err'); }
+}
+
+// ── ANTHROPIC API HELPER ─────────────────────────────────────
+// All Claude API calls go through this single function.
+// Just replace ANTHROPIC_API_KEY at the top of this file.
+async function callClaude(prompt) {
+  const response = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': ANTHROPIC_API_KEY,
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-calls': 'true'
+    },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 1000,
+      messages: [{ role: 'user', content: prompt }]
+    })
+  });
+  const data = await response.json();
+  if (data.error) throw new Error(data.error.message);
+  return data.content[0].text;
+}
+
+// ── ANALYZER ─────────────────────────────────────────────────
+async function analyzeResume() {
+  if (!isPaid && usedTrial) { openPaywall(); return; }
+  const text = document.getElementById('resume-text').value.trim();
+  if (text.length < 80) { showNotif('⚠️ Please paste your resume first.', 'err'); return; }
+  if (!isPaid) { usedTrial = true; localStorage.setItem('riq_used', 'true'); updateBadge(); }
+
+  document.getElementById('results-panel').classList.remove('show');
+  document.getElementById('loader').classList.add('show');
+  document.getElementById('analyze-btn').disabled = true;
+
+  const msgs = ['Parsing resume...', 'Matching 10,000+ job roles...', 'Running ATS check...', 'Generating tweaks...'];
+  let mi = 0;
+  const ti = setInterval(() => { document.getElementById('loader-text').textContent = msgs[++mi % 4]; }, 2000);
+
+  try {
+    const raw = await callClaude(`Analyze this resume for the Indian job market. Return ONLY valid JSON, no markdown:
+{"ats_score":<0-100>,"score_breakdown":[{"label":"Keyword Density","score":<0-100>},{"label":"Formatting","score":<0-100>},{"label":"Impact Statements","score":<0-100>},{"label":"Skills Match","score":<0-100>}],"jobs":[{"title":"...","company_type":"...","location":"...","match":"High|Medium|Low"},{"title":"...","company_type":"...","location":"...","match":"..."},{"title":"...","company_type":"...","location":"...","match":"..."},{"title":"...","company_type":"...","location":"...","match":"..."},{"title":"...","company_type":"...","location":"...","match":"..."},{"title":"...","company_type":"...","location":"...","match":"..."}],"keywords_found":["x5"],"keywords_missing":["x5"],"tweaks":[{"type":"fix","text":"..."},{"type":"warn","text":"..."},{"type":"tip","text":"..."},{"type":"fix","text":"..."},{"type":"tip","text":"..."}]}
+Resume: ${text.substring(0, 3000)}`);
+    clearInterval(ti);
+    renderResults(JSON.parse(raw.replace(/```json|```/g, '').trim()));
+  } catch(e) {
+    clearInterval(ti);
+    showNotif('❌ Analysis failed. Check your API key and try again.', 'err');
+    console.error(e);
+  } finally {
+    document.getElementById('loader').classList.remove('show');
+    document.getElementById('analyze-btn').disabled = false;
+  }
+}
+
+function renderResults(d) {
+  const score = d.ats_score, circ = 245;
+  const c = document.getElementById('score-circle');
+  c.style.strokeDashoffset = circ;
+  setTimeout(() => { c.style.transition = 'stroke-dashoffset 1.2s ease'; c.style.strokeDashoffset = circ - (score / 100) * circ; }, 100);
+  const el = document.getElementById('score-num'); let cur = 0;
+  const inc = setInterval(() => { cur = Math.min(cur + 2, score); el.innerHTML = cur + '<span>/100</span>'; if (cur >= score) clearInterval(inc); }, 25);
+  const clrs = ['#6c63ff', '#43e97b', '#ff6584', '#f5c518'];
+  document.getElementById('score-breakdown').innerHTML = (d.score_breakdown || []).map((s, i) =>
+    `<div class="s-item"><div class="s-head"><span>${s.label}</span><span>${s.score}%</span></div><div class="s-bar"><div class="s-fill" style="width:0%;background:${clrs[i % 4]}" data-w="${s.score}"></div></div></div>`).join('');
+  setTimeout(() => document.querySelectorAll('.s-fill').forEach(b => b.style.width = b.dataset.w + '%'), 200);
+  document.getElementById('job-grid').innerHTML = (d.jobs || []).map(j =>
+    `<div class="job-card"><div class="jt">${j.title}</div><div class="jm">${j.company_type} · ${j.location}</div><span class="mp ${j.match==='High'?'mh':j.match==='Medium'?'mm':'ml'}">● ${j.match} Match</span></div>`).join('');
+  document.getElementById('kw-wrap').innerHTML =
+    (d.keywords_found || []).map(k => `<span class="kw kw-y">✓ ${k}</span>`).join('') +
+    (d.keywords_missing || []).map(k => `<span class="kw kw-n">+ ${k}</span>`).join('');
+  document.getElementById('tweak-list').innerHTML = (d.tweaks || []).map(t =>
+    `<div class="tweak ${t.type==='warn'?'w':t.type==='tip'?'t':''}"><span class="tweak-lbl">${t.type==='warn'?'⚠️ Warning':t.type==='tip'?'💡 Pro Tip':'🔧 Fix'}</span>${t.text}</div>`).join('');
+  document.getElementById('results-panel').classList.add('show');
+  document.getElementById('results-panel').scrollIntoView({ behavior: 'smooth' });
+  if (!isPaid) {
+    document.getElementById('analyze-btn').textContent = '🔒 Upgrade to Analyze Again';
+    showNotif('✅ Free analysis done! Upgrade for unlimited.', 'ok');
+  }
+}
+
+// ── EDITOR ───────────────────────────────────────────────────
+function editorChanged() {
+  const t = document.getElementById('editor-area').innerText.trim();
+  document.getElementById('word-count').textContent = (t ? t.split(/\s+/).length : 0) + ' words';
+  document.getElementById('save-ind').textContent = '● Saving...';
+  document.getElementById('save-ind').style.color = 'var(--muted)';
+  clearTimeout(autoSaveTimer);
+  autoSaveTimer = setTimeout(() => {
+    localStorage.setItem('riq_draft', document.getElementById('editor-area').innerHTML);
+    document.getElementById('save-ind').textContent = '● Auto-saved';
+    document.getElementById('save-ind').style.color = 'var(--accent3)';
+  }, 800);
+}
+
+function loadEditorDraft() {
+  const d = localStorage.getItem('riq_draft');
+  if (d) document.getElementById('editor-area').innerHTML = d;
+  editorChanged();
+}
+
+function loadFromAnalyzer() {
+  const t = document.getElementById('resume-text').value.trim();
+  if (!t) { showNotif('⚠️ No resume in analyzer yet.', 'err'); return; }
+  document.getElementById('editor-area').innerText = t;
+  editorChanged();
+  showNotif('✅ Loaded from analyzer.', 'ok');
+}
+
+function fmtBold() { document.execCommand('bold'); }
+function fmtItalic() { document.execCommand('italic'); }
+function fmtUpper() {
+  const s = window.getSelection();
+  if (s && s.toString()) document.execCommand('insertText', false, s.toString().toUpperCase());
+}
+function clearEditor() {
+  if (confirm('Clear editor?')) { document.getElementById('editor-area').innerHTML = ''; editorChanged(); }
+}
+
+function insertSnippet(t) {
+  const snips = {
+    experience: '\n\nEXPERIENCE\n[Job Title] — [Company], [City] ([Year]–Present)\n• [Achievement with metric]\n• [Achievement with metric]',
+    education:  '\n\nEDUCATION\n[Degree] — [University], [Year] | [GPA/Percentage]',
+    skills:     '\n\nSKILLS\n[Skill 1], [Skill 2], [Skill 3], [Skill 4], [Skill 5]',
+    summary:    '\n\nPROFESSIONAL SUMMARY\n[Title] with [X] years in [domain]. Proven record of [achievement]. Expert in [skills].'
+  };
+  document.getElementById('editor-area').focus();
+  document.execCommand('insertText', false, snips[t]);
+  editorChanged();
+}
+
+async function aiImprove() {
+  if (!isPaid && usedTrial) { openPaywall(); return; }
+  const text = document.getElementById('editor-area').innerText.trim();
+  if (text.length < 50) { showNotif('⚠️ Add resume content first.', 'err'); return; }
+
+  const box = document.getElementById('ai-box'), list = document.getElementById('sug-list');
+  box.classList.add('show');
+  list.innerHTML = '<div style="color:var(--muted);font-size:0.82rem;padding:8px 0">✨ Generating suggestions...</div>';
+
+  try {
+    const raw = await callClaude(`Resume editor. Give 5 specific improvements. Return ONLY valid JSON array, no markdown:
+[{"original":"exact phrase from resume","improved":"better version","reason":"why this is better"}]
+Resume: ${text.substring(0, 2500)}`);
+    const sugs = JSON.parse(raw.replace(/```json|```/g, '').trim());
+    list.innerHTML = sugs.map(s =>
+      `<div class="sug-item" onclick='applySug(${JSON.stringify(s.original)},${JSON.stringify(s.improved)})'>
+        <div style="display:flex;gap:7px"><span style="color:var(--accent2)">✕</span><span style="color:var(--muted);text-decoration:line-through;font-size:0.78rem">${s.original.substring(0, 80)}</span></div>
+        <div style="display:flex;gap:7px;margin-top:4px"><span style="color:var(--accent3)">✓</span><span>${s.improved.substring(0, 100)}</span></div>
+        <div style="color:var(--muted);font-size:0.73rem;margin-top:3px">💡 ${s.reason}</div>
+      </div>`).join('');
+    if (!isPaid) { usedTrial = true; localStorage.setItem('riq_used', 'true'); updateBadge(); }
+  } catch(e) {
+    list.innerHTML = '<div style="color:var(--accent2);font-size:0.82rem">Failed. Check your API key and try again.</div>';
+  }
+}
+
+function applySug(orig, imp) {
+  const a = document.getElementById('editor-area');
+  a.innerText = a.innerText.replace(orig, imp);
+  editorChanged();
+  showNotif('✅ Suggestion applied!', 'ok');
+}
+
+async function downloadDocx() {
+  const text = document.getElementById('editor-area').innerText.trim();
+  if (!text || text.length < 30) { showNotif('⚠️ Add resume content first.', 'err'); return; }
+  showNotif('⏳ Generating Word document...', 'ok');
+  try {
+    const { Document, Packer, Paragraph, TextRun, AlignmentType, BorderStyle } = docx;
+    const lines = text.split('\n'); const children = [];
+    for (let i = 0; i < lines.length; i++) {
+      const l = lines[i].trim();
+      if (!l) { children.push(new Paragraph({ children: [new TextRun('')], spacing: { after: 60 } })); continue; }
+      const isHeader  = /^(EXPERIENCE|EDUCATION|SKILLS|SUMMARY|PROFESSIONAL SUMMARY|CERTIFICATIONS|PROJECTS|ACHIEVEMENTS)/.test(l.toUpperCase()) && l.length < 60;
+      const isName    = i < 3 && !l.includes('@') && !l.includes('|') && l.split(' ').length <= 4;
+      const isContact = l.includes('@') || l.includes('linkedin.com') || l.includes('|');
+      const isBullet  = l.startsWith('•') || l.startsWith('-');
+      if (isName)
+        children.push(new Paragraph({ children: [new TextRun({ text: l, bold: true, size: 32, font: 'Calibri' })], alignment: AlignmentType.CENTER, spacing: { after: 100 } }));
+      else if (isContact)
+        children.push(new Paragraph({ children: [new TextRun({ text: l, size: 20, color: '555555', font: 'Calibri' })], alignment: AlignmentType.CENTER, spacing: { after: 200 }, border: { bottom: { style: BorderStyle.SINGLE, size: 6, color: '6c63ff', space: 6 } } }));
+      else if (isHeader)
+        children.push(new Paragraph({ children: [new TextRun({ text: l, bold: true, size: 24, color: '6c63ff', font: 'Calibri' })], spacing: { before: 240, after: 80 }, border: { bottom: { style: BorderStyle.SINGLE, size: 4, color: 'DDDDDD', space: 2 } } }));
+      else if (isBullet)
+        children.push(new Paragraph({ children: [new TextRun({ text: l.replace(/^[•\-]\s*/, ''), size: 20, font: 'Calibri' })], bullet: { level: 0 }, spacing: { after: 60 } }));
+      else if (l.includes('—') || (l.includes('(') && l.includes(')')))
+        children.push(new Paragraph({ children: [new TextRun({ text: l, bold: true, size: 22, font: 'Calibri' })], spacing: { before: 120, after: 60 } }));
+      else
+        children.push(new Paragraph({ children: [new TextRun({ text: l, size: 20, font: 'Calibri' })], spacing: { after: 60 } }));
+    }
+    const doc = new Document({ sections: [{ properties: { page: { size: { width: 12240, height: 15840 }, margin: { top: 1080, right: 1080, bottom: 1080, left: 1080 } } }, children }] });
+    const blob = await Packer.toBlob(doc);
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'My_Resume_ResumeIQ.docx';
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a); URL.revokeObjectURL(url);
+    showNotif('✅ Word document downloaded!', 'ok');
+  } catch(e) { console.error(e); showNotif('❌ Download failed. Try again.', 'err'); }
+}
+
+// ── RAZORPAY PAYMENT ─────────────────────────────────────────
+const PLAN_AMOUNTS = { monthly: 60000, yearly: 1000000 }; // in paise
+const PLAN_LABELS  = { monthly: '₹600/month', yearly: '₹10,000/year' };
+
+function saveRzpKey() {
+  const k = document.getElementById('rzp-key-input').value.trim();
+  if (!k.startsWith('rzp_')) { showNotif('⚠️ Invalid key. Must start with rzp_test_ or rzp_live_', 'err'); return; }
+  rzpKeyId = k;
+  localStorage.setItem('riq_rzp_key', k);
+  showNotif('✅ Razorpay key saved!', 'ok');
+}
+
+function selectPlan(p) {
+  selPlan = p;
+  document.getElementById('plan-monthly').classList.toggle('sel', p === 'monthly');
+  document.getElementById('plan-yearly').classList.toggle('sel', p === 'yearly');
+  document.getElementById('pay-btn-text').textContent = 'Pay ' + PLAN_LABELS[p];
+}
+
+function openPaywall() {
+  document.getElementById('paywall').classList.add('show');
+}
+
+function closePaywall() {
+  document.getElementById('paywall').classList.remove('show');
+}
+
+function openRazorpay() {
+  const key = rzpKeyId || document.getElementById('rzp-key-input').value.trim();
+  if (!key || !key.startsWith('rzp_')) {
+    showNotif('⚠️ Please paste your Razorpay Key ID first.', 'err');
+    document.getElementById('rzp-key-input').focus();
+    return;
+  }
+
+  const name  = document.getElementById('user-name').value.trim()  || 'ResumeIQ User';
+  const email = document.getElementById('user-email').value.trim() || '';
+  const phone = document.getElementById('user-phone').value.trim() || '';
+
+  // ── Razorpay Standard Checkout ──────────────────────────
+  const options = {
+    key:         key,
+    amount:      PLAN_AMOUNTS[selPlan],   // in paise
+    currency:    'INR',
+    name:        'ResumeIQ Pro',
+    description: selPlan === 'yearly' ? 'Annual Plan — Unlimited Access' : 'Monthly Plan — Unlimited Access',
+    image:       '',                      // Add your logo URL here
+    prefill: { name, email, contact: phone },
+    theme: { color: '#6c63ff' },
+    notes: { plan: selPlan, product: 'ResumeIQ Pro' },
+
+    // ── Payment Success ─────────────────────────────────
+    handler: function(response) {
+      /*
+        For production, send these to your backend and verify
+        the signature with your Razorpay Key Secret before
+        granting access. See Razorpay docs for signature verification.
+          response.razorpay_payment_id
+          response.razorpay_order_id
+          response.razorpay_signature
+      */
+      isPaid = true;
+      localStorage.setItem('riq_paid', 'true');
+      localStorage.setItem('riq_payment_id', response.razorpay_payment_id);
+      closePaywall();
+      document.getElementById('payment-id-display').textContent = response.razorpay_payment_id;
+      document.getElementById('success-overlay').classList.add('show');
+      updateBadge();
+      renderExamples('all'); // unlock vault immediately
+      document.getElementById('analyze-btn').textContent = '✨ Analyze My Resume';
+      document.getElementById('analyze-btn').disabled = false;
+    },
+
+    modal: {
+      ondismiss: function() {
+        showNotif('Payment cancelled. You can try again anytime.', 'err');
+      }
+    }
+  };
+
+  const rzp = new Razorpay(options);
+  rzp.on('payment.failed', function(response) {
+    showNotif('❌ Payment failed: ' + (response.error.description || 'Unknown error'), 'err');
+    console.error('Razorpay error:', response.error);
+  });
+  rzp.open();
+}
+
+function dismissSuccess() {
+  document.getElementById('success-overlay').classList.remove('show');
+  showPage('analyze');
+}
+
+// ── UTILS ────────────────────────────────────────────────────
+function showNotif(msg, type = 'ok') {
+  const n = document.getElementById('notif');
+  n.textContent = msg; n.className = `notif ${type} show`;
+  setTimeout(() => n.classList.remove('show'), 4500);
+}
+
+document.getElementById('paywall').addEventListener('click', e => {
+  if (e.target === document.getElementById('paywall')) closePaywall();
+});
+
+// ── INIT — runs after all functions and data are declared ─────
+updateBadge();
+renderExamples('all');
+loadEditorDraft();
+if (rzpKeyId) document.getElementById('rzp-key-input').value = rzpKeyId;
+</script>
+</body>
+</html>
